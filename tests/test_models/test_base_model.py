@@ -8,6 +8,9 @@ import json
 import os
 
 
+DB = os.getenv('HBNB_TYPE_STORAGE') == 'db'
+
+
 class test_basemodel(unittest.TestCase):
     """ """
 
@@ -24,7 +27,7 @@ class test_basemodel(unittest.TestCase):
     def tearDown(self):
         try:
             os.remove('file.json')
-        except:
+        except OSError:
             pass
 
     def test_default(self):
@@ -47,6 +50,7 @@ class test_basemodel(unittest.TestCase):
         with self.assertRaises(TypeError):
             new = BaseModel(**copy)
 
+    @unittest.skipIf(DB, 'file.json is only used by FileStorage')
     def test_save(self):
         """ Testing save """
         i = self.value()
@@ -59,8 +63,10 @@ class test_basemodel(unittest.TestCase):
     def test_str(self):
         """ """
         i = self.value()
+        attrs = {k: v for k, v in i.__dict__.items()
+                 if k != '_sa_instance_state'}
         self.assertEqual(str(i), '[{}] ({}) {}'.format(self.name, i.id,
-                         i.__dict__))
+                         attrs))
 
     def test_todict(self):
         """ """
@@ -75,10 +81,36 @@ class test_basemodel(unittest.TestCase):
             new = self.value(**n)
 
     def test_kwargs_one(self):
-        """ """
+        """ Keys without created_at/updated_at are set as attributes """
         n = {'Name': 'test'}
-        with self.assertRaises(KeyError):
-            new = self.value(**n)
+        new = self.value(**n)
+        self.assertEqual(new.Name, 'test')
+        self.assertEqual(type(new.created_at), datetime.datetime)
+        self.assertEqual(type(new.updated_at), datetime.datetime)
+
+    def test_kwargs_dates_from_strings(self):
+        """ Date strings given as kwargs are converted to datetimes """
+        i = self.value()
+        new = self.value(**i.to_dict())
+        self.assertEqual(new.id, i.id)
+        self.assertEqual(new.created_at, i.created_at)
+        self.assertEqual(new.updated_at, i.updated_at)
+
+    def test_todict_no_sa_instance_state(self):
+        """ to_dict never contains _sa_instance_state """
+        i = self.value()
+        self.assertNotIn('_sa_instance_state', i.to_dict())
+
+    @unittest.skipIf(DB, 'BaseModel is not mapped to a table')
+    def test_delete(self):
+        """ delete removes the instance from the storage """
+        from models import storage
+        i = self.value()
+        i.save()
+        key = self.name + '.' + i.id
+        self.assertIn(key, storage.all())
+        i.delete()
+        self.assertNotIn(key, storage.all())
 
     def test_id(self):
         """ """
