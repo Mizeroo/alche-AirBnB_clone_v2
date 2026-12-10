@@ -140,3 +140,15 @@ Usage: <class_name>.update(<_id>, <dictionary>)
 (hbnb) ["[User] (98bea5de-9cb0-4d78-8a9d-c4de03521c30) {'updated_at': datetime.datetime(2020, 2, 19, 21, 47, 29, 134362), 'name': 'Fred the Frog', 'age': 9, 'id': '98bea5de-9cb0-4d78-8a9d-c4de03521c30', 'created_at': datetime.datetime(2020, 2, 19, 21, 47, 29, 134343)}"]
 ```
 <br>
+
+---
+
+## Authors
+
+This is the MySQL version (v2) of the project, forked from the original
+[AirBnB_clone](https://github.com/justinmajetich/AirBnB_clone) by Justin Majetich and Jack Pasternak.
+Original authors are listed in the [AUTHORS](AUTHORS) file.
+
+Added by:
+- Leatitia Mizero - [Mizeroo](https://github.com/Mizeroo)
+- Marylene Ineza - [Marylene-ALC](https://github.com/Marylene-ALC)
